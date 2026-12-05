@@ -20,7 +20,7 @@ const repeaterColorsVHF=['#00b4d8','#0077b6','#2a9d8f','#00a896','#577590','#219
 const repeaterColorsUHF=['#9b5de5','#f15bb5','#8338ec','#c77dff','#ff4d6d','#e76f51','#ff9f1c','#b5179e','#7209b7','#d946ef','#fb7185','#a855f7','#ec4899','#f97316'];
 function repeaterColor(r,i){const p=r.band==='VHF'?repeaterColorsVHF:repeaterColorsUHF;return p[i%p.length]}
 function repeaterLatLon(r){const lat=Number(r.lat),lon=Number(r.lon);if(Number.isFinite(lat)&&Number.isFinite(lon))return [lat,lon];return locatorToLatLon(r.locator)}
-function getMapSelection(){try{const raw=sessionStorage.getItem('qsocat-map-selection');if(raw){const a=JSON.parse(raw);if(Array.isArray(a))return a.map(Number).filter(i=>Number.isInteger(i)&&i>=0&&i<repeaters.length)}}catch(e){}return repeaters.map((_,i)=>i)}
+function getMapSelection(){try{const raw=sessionStorage.getItem('qsocat-map-selection');if(raw){const a=JSON.parse(raw);if(Array.isArray(a)){const valid=a.map(Number).filter(i=>Number.isInteger(i)&&i>=0&&i<repeaters.length);if(valid.length>=43&&repeaters.length>43&&Array.from({length:43},(_,i)=>valid.includes(i)).every(Boolean))return repeaters.map((_,i)=>i);return valid}}}catch(e){}return repeaters.map((_,i)=>i)}
 function setMapSelection(a){try{sessionStorage.setItem('qsocat-map-selection',JSON.stringify(a))}catch(e){}}
 function toggleMapRepeater(i,checked){const s=new Set(getMapSelection());checked?s.add(i):s.delete(i);setMapSelection([...s]);mapView()}
 function mapSelectAll(){setMapSelection(repeaters.map((_,i)=>i));mapView()}
