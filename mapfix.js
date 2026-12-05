@@ -55,7 +55,7 @@ function mapView(){
   <div class="panel map-filter-panel">
     <div class="form">
       <label>Cerca per indicatiu, municipi, locator o freqüència
-        <input id="repMapSearch" value="${esc(f.q||'')}" placeholder="Ex. ED3YAK, Barcelona, JN11" oninput="setRepeaterMapFilter('q',this.value)">
+        <input id="repMapSearch" value="${esc(f.q||'')}" placeholder="Ex. ED3YAK, Barcelona, JN11" onchange="setRepeaterMapFilter('q',this.value)">
       </label>
       <label>Banda
         <select onchange="setRepeaterMapFilter('band',this.value)">
