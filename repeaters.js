@@ -29,7 +29,7 @@ const repeaters = [
   {id:'ED3YAT',call:'ED3YAT',name:'R81 Badalona',band:'UHF',rx:'438.925',tx:'431.325',tone:'79.7',offset:'-7.600 MHz',mode:'FM',area:'Badalona · Barcelonès',locator:'JN11CK',heightM:0,coverageKm:32,lat:41.450000,lon:2.247000,source:'FCR/URE'},
   {id:'ED3YAB-U',call:'ED3YAB',name:'R94 Barcelona / Baix Llobregat',band:'UHF',rx:'439.250',tx:'431.650',tone:'88.5',offset:'-7.600 MHz',mode:'FM',area:'Barcelona · Baix Llobregat · Garraf',locator:'JN01',heightM:570,coverageKm:45,lat:41.420000,lon:1.980000,approxLocation:true,source:'FCR/URE'},
   {id:'ED3YBD',call:'ED3YBD',name:'R98 Pallejà',band:'UHF',rx:'439.350',tx:'431.750',tone:'71.9',offset:'-7.600 MHz',mode:'FM',area:'Baix Llobregat',locator:'JN01XK',heightM:241,coverageKm:32,lat:41.419333,lon:1.986833,source:'FCR/URE'},
-  {id:'ED3YAI',call:'ED3YAI',name:'R99 Tosa d’Alp',band:'UHF',rx:'439.375',tx:'431.775',tone:'88.5',offset:'-7.600 MHz',mode:'FM',area:'Cerdanya',locator:'JN02WH',heightM:2536,coverageKm:95,lat:42.319333,lon:1.889000,source:'FCR/URE'}
+  {id:'ED3YAI',call:'ED3YAI',name:'R99 Tosa d’Alp',band:'UHF',rx:'439.375',tx:'431.775',tone:'88.5',offset:'-7.600 MHz',mode:'FM',area:'Cerdanya',locator:'JN02WH',heightM:2536,coverageKm:95,lat:42.319333,lon:1.889000,source:'FCR/URE'},
 
   // Ampliació EA3 i Andorra basada en el directori Radio Club Quixots.
   // Les coordenades de població són orientatives quan la font no publica
