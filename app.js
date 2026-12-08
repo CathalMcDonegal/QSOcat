@@ -24,8 +24,8 @@ const ICON={
 function icon(n){return `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICON[n]||''}</svg>`}
 
 /* Rutes: cada mòdul exposa una funció global; aquí només hi ha un mapa nom → funció */
-const ROUTES={home:'home',vhf:'vhf',hf:'hf',ssb:'ssb',cw:'cw',ft8:'ft8',log:'log',more:'more',tools:'tools',calculator:'calculator',manual:'manual',settings:'settings',qso:'qso',repeater:'repeater',mapView:'mapView',qsoMap:'qsoMap',nearby:'nearby',radio:'radioView',propagation:'propagationView',dxCluster:'dxClusterView'};
-const TAB={repeater:'vhf',mapView:'vhf',nearby:'vhf',ssb:'hf',cw:'hf',ft8:'hf',propagation:'hf',dxCluster:'hf',qso:'log',qsoMap:'log',radio:'log',tools:'more',calculator:'more',manual:'more',settings:'more'};
+const ROUTES={home:'home',vhf:'vhf',hf:'hf',ssb:'ssb',cw:'cw',ft8:'ft8',log:'log',more:'more',tools:'tools',calculator:'calculator',manual:'manual',settings:'settings',qso:'qso',repeater:'repeater',mapView:'mapView',qsoMap:'qsoMap',nearby:'nearby',radio:'radioView',propagation:'propagationView',dxCluster:'dxClusterView',radioHub:'radioHubView',aprs:'aprsView',satellites:'satellitesView',digital:'digitalView'};
+const TAB={repeater:'vhf',mapView:'vhf',nearby:'vhf',ssb:'hf',cw:'hf',ft8:'hf',propagation:'hf',dxCluster:'hf',qso:'log',qsoMap:'log',radio:'log',tools:'more',calculator:'more',manual:'more',settings:'more',radioHub:'more',aprs:'more',satellites:'more',digital:'more'};
 function render(){
  window.dispatchEvent(new Event('qsocat:route'));
  const tab=TAB[route]||route;
@@ -44,6 +44,7 @@ function nav(r,push=true){
 function more(){
  const g=(t,items)=>`<h3 class="group">${t}</h3><div class="menu">${items.map(([l,s,r])=>`<button onclick="nav('${r}')"><span>${l}<small>${s}</small></span><i>›</i></button>`).join('')}</div>`;
  screen.innerHTML=shell('Més','Eines, ajuda i configuració')
+ +g('Centre radioaficionat',[['Panell de radioafició','Accés a les vuit àrees de QSOcat','radioHub'],['APRS','Consulta d’estacions i posicions','aprs'],['Satèl·lits','ISS i recursos orbitals','satellites'],['Modes digitals','DMR, D-STAR, C4FM i M17','digital']])
  +g('Operar',[['Mode ràdio','RX, TX i cronòmetre del QSO','radio'],['Mapa dels meus contactes','Distància i azimut','qsoMap'],['Mapa de repetidors','Tots els repetidors al mapa','mapView']])
  +g('Eines',[['Calculadores RF','Longitud d’ona i antenes','tools']])
  +g('Ajuda',[['Manual','Guia pas a pas','manual'],['Configuració','El teu indicatiu','settings']]);
