@@ -12,36 +12,38 @@
   <link rel="stylesheet" href="nearby.css">
   <link rel="stylesheet" href="hf-modes.css">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+  <link rel="stylesheet" href="theme.css">
   <title>QSOcat</title>
 </head>
 <body>
   <div id="app">
     <header class="topbar">
-      <button class="icon-btn" id="backBtn" aria-label="Enrere">‹</button>
-      <div class="brand"><img src="grok_1792413580931.jpg" alt="QSOcat"><div><strong>QSOcat</strong><small>Radioafició · VHF · UHF · HF</small></div></div>
-      <button class="icon-btn" id="installBtn" hidden aria-label="Instal·lar QSOcat">⇩</button>
+      <button class="icon-btn" id="backBtn" aria-label="Enrere"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div class="brand"><img src="grok_1792413580931.jpg" alt=""><strong>QSOcat</strong></div>
+      <button class="icon-btn" id="installBtn" hidden aria-label="Instal·lar QSOcat"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg></button>
     </header>
     <main id="screen" aria-live="polite"></main>
     <nav class="bottom-nav" aria-label="Navegació principal">
-      <button data-route="home">⌂<span>Inici</span></button>
-      <button data-route="vhf">◉<span>VHF/UHF</span></button>
-      <button data-route="hf">≈<span>HF</span></button>
-      <button data-route="log">▤<span>QSO</span></button>
-      <button data-route="more">☰<span>Més</span></button>
+      <button data-route="home"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Inici</span></button>
+      <button data-route="vhf"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="11" r="1.6"/><path d="M12 12.6V21M8.5 21h7M7.8 7.3a5.2 5.2 0 0 0 0 7.4M16.2 7.3a5.2 5.2 0 0 1 0 7.4M4.9 4.4a9.3 9.3 0 0 0 0 13.2M19.1 4.4a9.3 9.3 0 0 1 0 13.2"/></svg><span>Repetidors</span></button>
+      <button data-route="hf"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><span>HF</span></button>
+      <button data-route="log"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5zM9 9h6M9 13h6M9 17h3"/></svg><span>Registre</span></button>
+      <button data-route="more"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></svg><span>Més</span></button>
     </nav>
   </div>
   <div id="toast" role="status"></div>
+  <!-- Carreguem primer tots els mòduls i, al final, el nucli que inicialitza la navegació. -->
   <script src="repeaters.js"></script>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script src="qsomap.js"></script>
   <script src="nearby.js"></script>
-  <script src="app.js"></script>
   <script src="dxcluster.js"></script>
   <script src="propagation.js"></script>
   <script src="radio.js"></script>
   <script src="mapfix.js"></script>
   <script src="manual.js"></script>
   <script src="hf-modes.js"></script>
+  <script src="app.js"></script>
   <script>
     (function(){
       let deferred=null;

@@ -37,3 +37,18 @@
 .manual-topic[open] summary{margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #25415a}
 .manual-topic p,.manual-topic li{font-size:.92rem;line-height:1.6;color:#c4d2df}
 @media(max-width:520px){.panel{padding:14px}.qso-submit{grid-template-columns:1fr}.section-title{margin-bottom:13px}}
+
+/* QSOcat · inici simplificat per blocs */
+.home-hero.compact p{margin:4px 0 0;color:#91a9bf;font-size:.86rem;line-height:1.45}
+.home-section-block{margin:18px 0 22px}
+.home-section-block>.group{margin:0 0 10px;font-size:1.02rem}
+.home-primary{margin-top:0}
+.home-action{min-height:122px}
+.home-action-main{background:linear-gradient(145deg,#14518a,#0d2b49);border-color:#2877b8}
+.home-action>span{font-size:1.7rem}
+.home-shortcuts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px}
+.home-shortcuts button{min-width:0;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:11px 10px;border:1px solid #1b3652;border-radius:11px;background:#0d2035;color:#eaf2fb;text-align:left;font-size:.78rem}
+.home-shortcuts button span{color:#8eabc4;font-size:.68rem;text-align:right}
+.home-section-block .home-summary{margin:10px 0 14px}
+.home-section-block .near{margin-top:0}
+@media(max-width:390px){.home-primary{grid-template-columns:1fr}.home-action{min-height:90px}.home-shortcuts{grid-template-columns:1fr}}

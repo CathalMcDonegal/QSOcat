@@ -9,16 +9,17 @@ function modeCard(icon,title,desc,route){
 }
 
 function hf(){
-  screen.innerHTML=`${shell('HF','La guia de radioafició per a distàncies llargues')}
-  <div class="panel hf-intro"><h3>🌍 Què és HF?</h3><p>HF cobreix aproximadament de 1,8 a 30 MHz. És la zona de l’espectre on pots fer comunicacions que van molt més enllà de l’àmbit local, aprofitant la propagació ionosfèrica.</p><p><b>Quin mode trio?</b> SSB si vols parlar amb veu, CW si vols Morse i FT8 si vols treballar senyals digitals molt febles i fer DX amb intercanvis curts.</p></div>
-  ${shell('Modes','Entra a cada guia específica')}
+  screen.innerHTML=`${shell('HF','Comunicacions de llarga distància, de 1,8 a 30 MHz')}
   <div class="mode-list">
     ${modeCard('🎙️','SSB','Veu · conversa · DX','ssb')}
     ${modeCard('〰️','CW','Morse · senyals estrets · DX','cw')}
     ${modeCard('💻','FT8','Digital · senyal feble · DX','ft8')}
   </div>
-  ${shell('Bandes HF','Consulta la banda que t’interessa')}
-  <details class="advanced-panel hf-bands"><summary>📻 Mostrar totes les bandes HF</summary><div class="list">${bands.map(b=>`<div class="row"><div><b>${b[0]}</b><small style="display:block;color:var(--muted)">${b[1]} · consulta el pla de bandes abans de transmetre</small></div><span class="pill">HF</span></div>`).join('')}</div></details>`;
+  <h3 class="group">En directe</h3>
+  <div class="mode-list">${modeCard('☀️','Propagació HF','Flux solar, Kp i estat de les bandes','propagation')}${modeCard('📡','DX Cluster','Spots DX en directe','dxCluster')}</div>
+  <h3 class="group">Referència</h3>
+  <details class="advanced-panel"><summary>Quin mode he de triar?</summary><p style="margin:12px 0 0;color:var(--muted)">SSB si vols parlar amb veu, CW si vols Morse i FT8 si vols treballar senyals digitals molt febles amb intercanvis curts. HF aprofita la propagació ionosfèrica per arribar molt més enllà de l’àmbit local.</p></details>
+  <details class="advanced-panel hf-bands"><summary>Bandes HF</summary><div class="list">${bands.map(b=>`<div class="row"><div><b>${b[0]}</b><small>${b[1]} · consulta el pla de bandes abans de transmetre</small></div><span class="pill">HF</span></div>`).join('')}</div></details>`;
 }
 
 function ssb(){
@@ -48,16 +49,3 @@ function ft8(){
   <div class="panel"><h3>🔄 Com funciona un QSO?</h3><p>FT8 treballa en seqüències temporitzades. Normalment el programa detecta una estació, intercanvia indicatius i informes i confirma el contacte. No és un mode de conversa llarga com SSB.</p></div>
   <div class="actions"><button class="btn secondary" onclick="nav('hf')">← Tornar a HF</button><button class="btn" onclick="nav('qso')">📒 Registrar QSO</button></div>`;
 }
-
-function applyHFModeRoutes(){
-  const oldRender=render;
-  window.render=function(){
-    document.querySelectorAll('.bottom-nav button').forEach(b=>b.classList.toggle('active',b.dataset.route===route));
-    backBtn.style.visibility=historyStack.length?'visible':'hidden';
-    const views={home,vhf,hf,log,tools,manual,settings,qso,calculator,repeater,mapView,ssb,cw,ft8};
-    (views[route]||home)();
-    window.scrollTo({top:0,behavior:'instant'});
-  };
-  if(['ssb','cw','ft8'].includes(route))render();
-}
-applyHFModeRoutes();

@@ -4,6 +4,7 @@
 (function(){
  const API='https://www.mapforham.com/hf-propagation/data/solar.json';
  let data=null,updated=0,loading=false,error='',poll=null;
+ try{const saved=JSON.parse(localStorage.getItem('qsocat-propagation-cache')||'null');if(saved&&saved.data&&typeof saved.data==='object'){data=saved.data;updated=Number(saved.t)||0}}catch(e){}
  const css='.prop-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.prop-stat{background:#10243a;border:1px solid #25435e;border-radius:12px;padding:12px;min-width:0}.prop-stat small{display:block;color:#8eabc4;font-size:.72rem}.prop-stat b{font-size:1.45rem;display:block;margin-top:4px}.prop-stat em{font-size:.72rem;color:#9ab1c8;font-style:normal}.prop-band{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:11px 0;border-bottom:1px solid #20374d}.prop-band:last-child{border:0}.prop-good{color:#53d88b}.prop-fair{color:#f4c66b}.prop-poor{color:#ff8888}.prop-pill{font-size:.75rem;font-weight:800;padding:5px 8px;border-radius:20px;background:#20374d}.prop-note{font-size:.78rem;color:var(--muted);line-height:1.5}.prop-refresh{display:flex;gap:8px;align-items:center;flex-wrap:wrap}';
  const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -14,13 +15,19 @@
  async function refresh(force=false){
   if(loading||(!force&&Date.now()-updated<300000))return;loading=true;error='';
   const status=document.querySelector('#propStatus');if(status)status.textContent='Actualitzant dades…';
-  try{const r=await fetch(API,{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);const v=await r.json();if(!v||typeof v!=='object'||!('solar_flux'in v))throw Error('Format de dades inesperat');data=v;updated=Date.now()}catch(e){error='No s’han pogut actualitzar les dades. Es mostrarà l’última lectura si n’hi ha.';console.warn('QSOcat propagació:',e)}
+  try{
+   const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),12000);
+   let r;try{r=await fetch(API,{cache:'no-store',signal:controller.signal})}finally{clearTimeout(timeout)}
+   if(!r.ok)throw Error('HTTP '+r.status);
+   const v=await r.json();if(!v||typeof v!=='object'||!('solar_flux'in v))throw Error('Format de dades inesperat');
+   data=v;updated=Date.now();try{localStorage.setItem('qsocat-propagation-cache',JSON.stringify({data:v,t:updated}))}catch(e){}
+  }catch(e){error=data?'No s’han pogut actualitzar les dades. Es mostra l’última lectura desada.':'No s’han pogut carregar les dades solars. Comprova la connexió i torna-ho a provar.';console.warn('QSOcat propagació:',e)}
   loading=false;draw();
  }
  function draw(){
   if((location.hash||'').slice(1)!=='propagation')return;
   const root=document.querySelector('#propContent');if(!root)return;
-  if(!data){root.innerHTML='<div class="panel empty">'+esc(error||'Carregant dades solars…')+'</div>';return}
+  if(!data){root.innerHTML='<div class="panel empty">'+esc(error||'Carregant dades solars…')+'</div><div class="panel"><button class="btn" onclick="propRefresh()">Tornar-ho a provar</button></div>';return}
   const bands=Array.isArray(data.bands)?data.bands:[];
   const kp=Number(data.kp??data.k_index),storm=String(data.geomagnetic_field||'').toUpperCase();
   const kpText=Number.isFinite(kp)?kp.toFixed(2):'—';
@@ -35,7 +42,5 @@
  window.propRefresh=()=>refresh(true);
  window.getQSOcatPropagationBands=()=>Array.isArray(data?.bands)?data.bands.slice():[];
  window.refreshQSOcatPropagation=()=>refresh(false);
- const oldRender=window.render;if(oldRender&&!oldRender.__propWrapped){const w=function(){oldRender();if((location.hash||'').slice(1)==='propagation')window.propagationView()};w.__propWrapped=true;window.render=w}
- const oldHome=window.home;if(oldHome&&!oldHome.__propWrapped){const h=function(){oldHome();const g=document.querySelector('#screen .grid');if(g&&!g.querySelector('[data-prop-card]')){const b=document.createElement('button');b.className='card';b.dataset.propCard='1';b.innerHTML='<div class="ico">☀️</div><b>Propagació HF</b><small>Flux solar, Kp i estat de les bandes</small>';b.onclick=()=>nav('propagation');g.appendChild(b)}};h.__propWrapped=true;window.home=h}
- window.addEventListener('hashchange',()=>{if((location.hash||'').slice(1)!=='propagation'&&poll){clearInterval(poll);poll=null}});
+ window.addEventListener('qsocat:route',()=>{if((location.hash||'').slice(1)!=='propagation'&&poll){clearInterval(poll);poll=null}});
 })();
