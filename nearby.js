@@ -36,14 +36,20 @@ function nearbyStatus(s){const e=document.querySelector('#nearbyStatus');if(e)e.
 function nearbyFilter(k,v){if(k==='band')nearbyBand=v;else nearbyMode=v;nearbyRender()}
 function nearbyManual(){const e=document.querySelector('#nearbyManual');if(e)e.style.display='grid';document.querySelector('#nearbyPlaceInput')?.focus()}
 function nearbyGPS(){
- if(!navigator.geolocation){nearbyStatus('Aquest navegador no ofereix geolocalització. Cerca una població manualment.');return}
- nearbyStatus('Sol·licitant permís d’ubicació…');
- navigator.geolocation.getCurrentPosition(pos=>{
-  nearbyPosition={lat:pos.coords.latitude,lon:pos.coords.longitude,label:'La meva ubicació'};
-  nearbyRender();
- },err=>{
-  nearbyStatus(err.code===1?'Permís denegat. Activa’l al navegador o cerca una població manualment.':'No s’ha pogut determinar la ubicació. Prova la cerca manual.');
- },{enableHighAccuracy:true,timeout:15000,maximumAge:60000});
+ if(!window.isSecureContext){nearbyStatus('La ubicació només funciona en una connexió segura (HTTPS). Obre QSOcat des de la seva adreça oficial.');return}
+ if(!navigator.geolocation){nearbyStatus('Aquest navegador no ofereix geolocalització. Utilitza la cerca manual de municipi.');return}
+ nearbyStatus('Sol·licitant permís d’ubicació al mòbil…');
+ try{
+  navigator.geolocation.getCurrentPosition(pos=>{
+   const lat=Number(pos.coords.latitude),lon=Number(pos.coords.longitude);
+   if(!Number.isFinite(lat)||!Number.isFinite(lon)){nearbyStatus('El GPS ha retornat unes coordenades no vàlides. Prova la cerca manual.');return}
+   nearbyPosition={lat,lon,label:'La meva ubicació',accuracy:pos.coords.accuracy};
+   nearbyRender();
+  },err=>{
+   const msg=err.code===1?'Permís d’ubicació denegat. Autoritza la ubicació per a QSOcat a la configuració del navegador o utilitza la cerca manual.':err.code===2?'El mòbil no ha pogut obtenir la posició. Activa la ubicació/GPS i torna-ho a provar, o cerca un municipi.':'El GPS ha trigat massa a respondre. Activa la ubicació del mòbil o utilitza la cerca manual.';
+   nearbyStatus(msg);
+  },{enableHighAccuracy:true,timeout:25000,maximumAge:120000});
+ }catch(e){nearbyStatus('No s’ha pogut iniciar el GPS. Comprova els permisos del navegador o utilitza la cerca manual.')}
 }
 async function nearbySearch(){
  const q=(document.querySelector('#nearbyPlaceInput')?.value||'').trim();
@@ -64,7 +70,7 @@ function nearbyRender(){
  let h=shell('A prop meu','Recomanació de repetidors segons la teva ubicació');
  h+='<div class="panel nearby-location"><div class="nearby-loc-head"><div><b>📍 '+esc(nearbyPosition?.label||'Ubicació no seleccionada')+'</b><small>'+(nearbyPosition?'Ubicació disponible':'Activa el GPS o cerca una població')+'</small></div><span class="pill">'+(nearbyPosition?'LOCALITZAT':'GPS')+'</span></div>';
  h+='<div class="actions" style="margin-top:12px"><button class="btn" onclick="nearbyGPS()">◎ Utilitzar la meva ubicació</button><button class="btn secondary" onclick="nearbyManual()">⌕ Cercar població</button></div>';
- h+='<div id="nearbyManual" class="form" style="margin-top:10px;display:none"><label>Municipi o adreça<input id="nearbyPlaceInput" placeholder="Ex. Santa Pau, Girona" onkeydown="if(event.key===\'Enter\')nearbySearch()"></label><button class="btn" onclick="nearbySearch()">Cercar</button></div><p id="nearbyStatus" class="nearby-status">El GPS es calcula al dispositiu. La cerca manual envia el nom del municipi al servei de geocodificació.</p></div>';
+ h+='<div id="nearbyManual" class="form" style="margin-top:10px;display:grid"><label>Municipi o adreça<input id="nearbyPlaceInput" placeholder="Ex. Santa Pau, Girona" onkeydown="if(event.key===\'Enter\')nearbySearch()"></label><button class="btn" onclick="nearbySearch()">Cercar</button></div><p id="nearbyStatus" class="nearby-status">El GPS es calcula al dispositiu. La cerca manual envia el nom del municipi al servei de geocodificació.</p></div>';
  h+='<details class="advanced-panel nearby-filters"><summary>⚙️ Filtres de banda i mode</summary><div class="form"><label>Banda<select onchange="nearbyFilter(\'band\',this.value)"><option value="ALL" '+(nearbyBand==='ALL'?'selected':'')+'>VHF i UHF</option><option value="VHF" '+(nearbyBand==='VHF'?'selected':'')+'>Només VHF</option><option value="UHF" '+(nearbyBand==='UHF'?'selected':'')+'>Només UHF</option></select></label><label>Mode<select onchange="nearbyFilter(\'mode\',this.value)"><option value="ALL" '+(nearbyMode==='ALL'?'selected':'')+'>Tots els modes</option><option value="FM" '+(nearbyMode==='FM'?'selected':'')+'>FM analògic (Baofeng)</option><option value="DMR" '+(nearbyMode==='DMR'?'selected':'')+'>DMR</option><option value="D-STAR" '+(nearbyMode==='D-STAR'?'selected':'')+'>D-STAR</option><option value="C4FM" '+(nearbyMode==='C4FM'?'selected':'')+'>C4FM</option></select></label></div></details>';
  if(!nearbyPosition)h+='<div class="panel empty">Indica una ubicació per veure els repetidors ordenats per proximitat i recomanació.</div>';
  else{
