@@ -71,12 +71,47 @@ function nearbyRender(){
   h+='<div class="nearby-highlight"><small>RECOMANACIÓ ORIENTATIVA PER PROVAR</small><b>'+(best?esc(best.r.call+' · '+best.r.name):'Cap repetidor disponible')+'</b><span>'+(best?best.km.toFixed(1)+' km · '+nearbyCompass(best.bearing)+' · '+best.r.band+' · '+esc(best.r.mode):'')+'</span><p>Prioritza distància i abast orientatiu declarat. No és una predicció de cobertura real ni té en compte les muntanyes.</p>'+(best?'<button class="btn" onclick="openRepeater('+best.i+')">Obrir fitxa i configuració</button>':'')+'</div>';
   h+='<div class="panel"><b>📏 Més proper geogràficament</b><p style="margin:5px 0 0;color:var(--muted)">'+(nearest?esc(nearest.r.call+' · '+nearest.r.name)+' — '+nearest.km.toFixed(1)+' km':'—')+'</p></div>';
   h+='<div class="panel map-panel"><div id="nearbyMap" class="rep-map"></div><small class="nearby-status">La teva posició i els repetidors propers. Les ubicacions aproximades poden tenir desviacions.</small></div>';
-  h+='<div class="list">'+nearbyResults.map(x=>'<button class="row nearby-row" onclick="openRepeater('+x.i+')"><div><b>'+esc(x.r.call)+' · '+esc(x.r.name)+'</b><small>'+x.km.toFixed(1)+' km · '+nearbyCompass(x.bearing)+' · RX '+x.r.rx+' MHz · '+esc(x.r.mode)+'</small><small>'+esc(x.r.area)+(x.r.approxLocation?' · posició aproximada':'')+'</small></div><span class="pill">'+x.r.band+'</span></button>').join('')+'</div>';
-  h+='<div class="panel nearby-disclaimer">⚠️ <b>Important sobre la cobertura</b><p>La distància, l’altitud i l’abast publicat serveixen per prioritzar què provar. QSOcat encara no calcula perfils del terreny ni obstacles. Un repetidor més llunyà pot funcionar millor. El Baofeng UV-21 Pro treballa amb FM analògic i no descodifica DMR, D-STAR ni C4FM.</p></div>';
+  h+='<div class="list">'+nearbyResults.map(x=>'<div class="row nearby-row"><div class="nearby-result-main"><button class="nearby-open" onclick="openRepeater('+x.i+')"><b>'+esc(x.r.call)+' · '+esc(x.r.name)+'</b></button><small>'+x.km.toFixed(1)+' km · '+nearbyCompass(x.bearing)+' · RX '+x.r.rx+' MHz · '+esc(x.r.mode)+'</small><small>'+esc(x.r.area)+(x.r.approxLocation?' · posició aproximada':'')+'</small><button class="nearby-profile-btn" onclick="nearbyTerrainProfile('+x.i+')">⛰️ Analitzar perfil del terreny</button><div id="nearbyProfile'+x.i+'"></div></div><span class="pill">'+x.r.band+'</span></div>').join('')+'</div>';
+  h+='<div class="panel nearby-disclaimer">⚠️ <b>Important sobre la cobertura</b><p>La distància i l’abast publicat només orienten. Pots calcular el perfil del terreny de cada repetidor; aquesta consulta envia les coordenades a Open-Meteo. El model de 90 m no substitueix una predicció de cobertura ni incorpora l’alçada real de les antenes. El Baofeng UV-21 Pro treballa amb FM analògic i no descodifica DMR, D-STAR ni C4FM.</p></div>';
  }
  screen.innerHTML=h;
  if(nearbyPosition&&window.L)nearbyDrawMap();
 }
+
+async function nearbyTerrainProfile(index){
+ const item=nearbyResults.find(x=>x.i===index),box=document.querySelector('#nearbyProfile'+index);
+ if(!item||!box)return;
+ box.innerHTML='<p class="nearby-status">Consultant el model digital del terreny…</p>';
+ try{
+  const start=[nearbyPosition.lat,nearbyPosition.lon],end=item.p;
+  const count=Math.min(100,Math.max(20,Math.ceil(item.km)+1));
+  const lats=[],lons=[];
+  for(let n=0;n<count;n++){
+   const t=n/(count-1);
+   lats.push((start[0]+(end[0]-start[0])*t).toFixed(5));
+   lons.push((start[1]+(end[1]-start[1])*t).toFixed(5));
+  }
+  const params=new URLSearchParams({latitude:lats.join(','),longitude:lons.join(',')});
+  const response=await fetch('https://api.open-meteo.com/v1/elevation?'+params.toString());
+  if(!response.ok)throw new Error('elevation');
+  const data=await response.json(),values=data.elevation;
+  if(!Array.isArray(values)||values.length!==count||values.some(v=>!Number.isFinite(Number(v))))throw new Error('data');
+  const min=Math.min(...values),max=Math.max(...values),range=Math.max(20,max-min);
+  const pts=values.map((v,n)=>{
+   const x=12+n*296/(count-1),y=112-(Number(v)-min)/range*92;
+   return x.toFixed(1)+','+y.toFixed(1);
+  }).join(' ');
+  let peakIndex=0;
+  values.forEach((v,n)=>{if(Number(v)>Number(values[peakIndex]))peakIndex=n});
+  const peakDistance=item.km*peakIndex/(count-1),peak=Number(values[peakIndex]);
+  const startElevation=Number(values[0]),endElevation=Number(values[values.length-1]);
+  const ridgeAboveEnds=peak>Math.max(startElevation,endElevation)+30;
+  box.innerHTML='<div class="nearby-profile"><b>Perfil del terreny · '+esc(item.r.call)+'</b><div class="nearby-profile-stats"><span>Inici <b>'+Math.round(startElevation)+' m</b></span><span>Punt més alt <b>'+Math.round(peak)+' m</b></span><span>Final <b>'+Math.round(endElevation)+' m</b></span></div><svg viewBox="0 0 320 132" role="img" aria-label="Perfil d\'elevació al llarg del trajecte"><line x1="12" y1="112" x2="308" y2="112" stroke="currentColor" opacity=".35"/><polyline points="'+pts+'" fill="none" stroke="#20b6c8" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/><text x="12" y="128" fill="currentColor" font-size="9">0 km</text><text x="308" y="128" fill="currentColor" font-size="9" text-anchor="end">'+item.km.toFixed(1)+' km</text><text x="12" y="10" fill="currentColor" font-size="9">'+Math.round(max)+' m</text><text x="12" y="108" fill="currentColor" font-size="9">'+Math.round(min)+' m</text></svg><p class="nearby-profile-note">'+(ridgeAboveEnds?'El perfil mostra un relleu intermedi que supera l’altitud del terreny als dos extrems. Pot ser un obstacle, però l’efecte real depèn de l’alçada de les antenes.':'No apareix cap cim intermedi clarament més alt que el terreny dels dos extrems; això no garanteix visió radioelèctrica.')+'</p><small>Mostres: '+count+' · Separació mitjana: '+(item.km/(count-1)).toFixed(1)+' km · Model Copernicus GLO-90 (resolució aproximada 90 m). <a href="https://open-meteo.com/en/docs/elevation-api" target="_blank" rel="noopener">Font: Open-Meteo</a>.</small></div>';
+ }catch(error){
+  box.innerHTML='<p class="nearby-status">No s’ha pogut obtenir el perfil del terreny. Comprova la connexió i torna-ho a provar.</p>';
+ }
+}
+
 function nearbyDrawMap(){
  const el=document.querySelector('#nearbyMap');if(!el||!window.L)return;
  if(nearbyMap){try{nearbyMap.remove()}catch(e){}}
