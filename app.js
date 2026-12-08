@@ -22,7 +22,7 @@ function card(i,t,s,r){return `<button class="card" onclick="nav('${r}')"><div c
 function render(){
  document.querySelectorAll('.bottom-nav button').forEach(b=>b.classList.toggle('active',b.dataset.route===route));
  backBtn.style.visibility=historyStack.length?'visible':'hidden';
- const views={home,vhf,hf,log,tools,manual,settings,qso,calculator,repeater,mapView,qsoMap};
+ const views={home,vhf,hf,log,tools,manual,settings,qso,calculator,repeater,mapView,qsoMap,nearby};
  (views[route]||home)();
  window.scrollTo({top:0,behavior:'instant'});
 }
@@ -33,6 +33,7 @@ function home(){
 ${shell('Accés ràpid','Tot a mà')}<div class="grid">
 ${card('📡','VHF / UHF',`${repeaters.length} repetidors carregats`,'vhf')}
 ${card('🗺️','Mapa de repetidors','Veure els repetidors de Catalunya','mapView')}
+${card('📍','A prop meu','Troba repetidors segons la teva ubicació','nearby')}
 ${card('〰','HF','Bandes, modes i guia ràpida','hf')}
 ${card('📒','QSO / LOG',`${count} contactes guardats`,'log')}
 ${card('🌍','Mapa de contactes','Localitzadors, distància i azimut','qsoMap')}
