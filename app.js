@@ -101,6 +101,7 @@ function hf(){screen.innerHTML=`${shell('HF','Bandes de radioafició')}<div clas
 
 function log(){
  const focusId=document.activeElement?.id,selectionStart=document.activeElement?.selectionStart,selectionEnd=document.activeElement?.selectionEnd;
+ const filtersOpen=!!document.querySelector('.log-filters')?.open,toolsOpen=!!document.querySelector('.log-tools')?.open;
  const data=loadLog();
  const q=(document.querySelector('#logSearch')?.value||'').trim().toUpperCase();
  const band=document.querySelector('#logBand')?.value||'ALL';
@@ -113,6 +114,8 @@ function log(){
  '<details class="advanced-panel log-filters"><summary>🔎 Cerca i filtres</summary><div class="form"><label>Cerca per indicatiu, QTH o text<input id="logSearch" value="'+esc(q)+'" oninput="log()" placeholder="EA3..., Barcelona..."></label><label>Banda<select id="logBand" onchange="log()"><option value="ALL">Totes les bandes</option>'+bands.map(x=>'<option value="'+esc(x)+'" '+(band===x?'selected':'')+'>'+esc(x)+'</option>').join('')+'</select></label><label>Mode<select id="logMode" onchange="log()"><option value="ALL">Tots els modes</option>'+modes.map(x=>'<option value="'+esc(x)+'" '+(mode===x?'selected':'')+'>'+esc(x)+'</option>').join('')+'</select></label></div></details>'+
  '<div class="panel" style="margin-top:14px">'+(filtered.length?'<div class="list">'+filtered.map(x=>{const i=data.indexOf(x);return '<div class="row log-row"><div><b>'+esc(x.call||'—')+'</b><small style="display:block;color:var(--muted)">'+esc(x.date||'—')+' · '+esc(x.freq||'—')+' MHz · '+esc(x.band||'—')+' · '+esc(x.mode||'—')+'</small><small style="display:block;color:var(--muted)">QTH: '+esc(x.qth||'—')+' · RST: '+esc(x.rst||'—')+'</small>'+(x.notes?'<small style="display:block;color:var(--muted)">'+esc(x.notes)+'</small>':'')+'</div><button class="mini-btn" onclick="deleteQso('+i+')" aria-label="Eliminar QSO">✕</button></div>'}).join('')+'</div>':'<div class="empty">No hi ha contactes que coincideixin amb els filtres.</div>')+'</div>'+
  '<details class="advanced-panel log-tools"><summary>⇧ Importar, exportar i gestió</summary><div class="actions"><button class="btn secondary" onclick="exportADIF()">⇩ Exportar ADIF</button><button class="btn secondary" onclick="document.querySelector(\'#adifFile\').click()">⇧ Importar ADIF</button><button class="btn secondary" onclick="exportLog()">Còpia JSON</button>'+(data.length?'<button class="btn danger" onclick="clearLog()">🗑 Esborrar tot el LOG</button>':'')+'</div><small class="log-note">El LOG es desa en aquest dispositiu. Exporta periòdicament una còpia per conservar els contactes.</small></details>';
+ const filters=document.querySelector('.log-filters'),tools=document.querySelector('.log-tools');
+ if(filters)filters.open=filtersOpen;if(tools)tools.open=toolsOpen;
  if(focusId){const el=document.getElementById(focusId);if(el){el.focus();if(typeof selectionStart==='number'&&el.setSelectionRange)el.setSelectionRange(selectionStart,selectionEnd)}}
 }
 function deleteQso(i){const d=loadLog();if(!d[i])return;if(confirm('Vols eliminar el QSO amb '+(d[i].call||'aquesta estació')+'?')){d.splice(i,1);saveLog(d);log();toast('QSO eliminat')}}
