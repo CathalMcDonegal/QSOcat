@@ -10,12 +10,12 @@
  window.aprsView=function(){
   const key=localStorage.getItem('qsocat-aprs-key')||'',calls=localStorage.getItem('qsocat-aprs-calls')||'';
   screen.innerHTML=shell('APRS','Estacions rebudes a través de la xarxa APRS.fi')+
-   panel('Consulta APRS','<p class="adv-muted">Per carregar estacions al mapa cal una clau API personal d’APRS.fi. Es desa únicament al navegador d’aquest dispositiu. La consulta és de recepció; QSOcat no transmet trames APRS.</p><div class="adv-form"><label>Clau API APRS.fi<input id="aprsKey" type="password" autocomplete="off" value="'+esc(key)+'" placeholder="Clau personal"></label><label>Indicatius o ALL per consultar estacions properes<input id="aprsCalls" autocapitalize="characters" value="'+esc(calls)+'" placeholder="EA3XXX, EA3YYY o ALL"></label></div><div class="actions">'+action('Consultar i mostrar al mapa','aprsLookup()')+secondary('Obrir APRS.fi','https://aprs.fi/')</div><p id="aprsResults" class="adv-muted" aria-live="polite"></p><div id="aprsMap" class="adv-map adv-map-wrap"></div>')+
+   panel('Consulta APRS','<p class="adv-muted">Per carregar estacions al mapa cal una clau API personal d’APRS.fi. Es desa únicament al navegador d’aquest dispositiu. La consulta és de recepció; QSOcat no transmet trames APRS.</p><div class="adv-form"><label>Clau API APRS.fi<input id="aprsKey" type="password" autocomplete="off" value="'+esc(key)+'" placeholder="Clau personal"></label><label>Indicatius o ALL per consultar estacions properes<input id="aprsCalls" autocapitalize="characters" value="'+esc(calls)+'" placeholder="EA3XXX, EA3YYY"></label></div><div class="actions">'+action('Consultar i mostrar al mapa','aprsLookup()')+secondary('Obrir APRS.fi','https://aprs.fi/')</div><p id="aprsResults" class="adv-muted" aria-live="polite"></p><div id="aprsMap" class="adv-map adv-map-wrap"></div>')+
    panel('Privacitat i cobertura','<p class="adv-muted">La consulta envia la clau API i els indicatius introduïts a APRS.fi. Amb ALL, el servei pot retornar estacions disponibles a la seva xarxa; no equival a totes les estacions de la zona ni a una recepció directa del teu equip.</p>');
  };
  window.aprsLookup=async function(){
   const key=document.querySelector('#aprsKey')?.value.trim()||'',calls=(document.querySelector('#aprsCalls')?.value.trim()||'ALL').toUpperCase(),out=document.querySelector('#aprsResults');
-  if(!key){if(out)out.textContent='Introdueix la teva clau API d’APRS.fi.';return}
+  if(!key||!calls){if(out)out.textContent='Introdueix la clau API i un o més indicatius separats per comes.';return}
   localStorage.setItem('qsocat-aprs-key',key);localStorage.setItem('qsocat-aprs-calls',calls);
   if(out)out.textContent='Consultant APRS.fi…';
   try{
@@ -91,14 +91,14 @@
  }
  window.vhfPropagationView=function(){
   const p=savedPos();
-  const reps=Array.isArray(window.repeaters)?window.repeaters:[];
+  const reps=typeof repeaters!=='undefined'?repeaters:[];
   const options=reps.map((r,i)=>'<option value="'+i+'">'+esc(r.call+' · '+r.name+' · '+r.rx+' MHz')+'</option>').join('');
   screen.innerHTML=shell('Propagació VHF/UHF','Perfil del terreny, horitzó radioelèctric i zona de Fresnel')+
    panel('Punt d’origen','<p class="adv-muted">'+(p?'Ubicació desada: '+esc(p.label)+' ('+p.lat.toFixed(4)+', '+p.lon.toFixed(4)+')':'Encara no tens una ubicació desada. Ves a «A prop meu» i activa el GPS o cerca un municipi.')+'</p>'+(!p?action('Configurar ubicació','nav(\\'nearby\\')'):'')+'<div class="adv-form"><label>Repetidor<select id="vhfRep">'+options+'</select></label><label>Freqüència de càlcul<select id="vhfFreq"><option value="145.5">VHF · 145 MHz</option><option value="438.5">UHF · 438 MHz</option></select></label><label>Alçada antena local sobre el terreny (m)<input id="vhfLocalH" type="number" min="1" max="100" value="2"></label><label>Alçada antena repetidor sobre el terreny (m)<input id="vhfRemoteH" type="number" min="1" max="150" value="10"></label></div><div class="actions">'+action('Analitzar enllaç','vhfAnalyse()')+'</div><div id="vhfResult" aria-live="polite"></div>')+
    panel('Com interpretar el resultat','<p class="adv-muted">El perfil usa elevacions digitals d’Open-Meteo al llarg del trajecte. Calcula una aproximació geomètrica de la línia de visió i del 60% de la primera zona de Fresnel, amb refracció estàndard aproximada (factor k=4/3). No és un simulador de cobertura: no incorpora potència, sensibilitat, diagrama d’antena, vegetació, edificis ni interferències. L’alçada de l’antena del repetidor és un valor editable estimat, no una dada verificada.</p>');
  };
  window.vhfAnalyse=async function(){
-  const out=document.querySelector('#vhfResult'),p=savedPos(),i=Number(document.querySelector('#vhfRep')?.value),r=window.repeaters?.[i];
+  const out=document.querySelector('#vhfResult'),p=savedPos(),i=Number(document.querySelector('#vhfRep')?.value),r=(typeof repeaters!=='undefined'?repeaters:[])[i];
   if(!out)return;if(!p){out.textContent='Primer configura la teva ubicació a «A prop meu».';return}
   if(!r||!Number.isFinite(+r.lat)||!Number.isFinite(+r.lon)){out.textContent='Aquest repetidor no té coordenades verificables.';return}
   const h1=Math.max(1,Math.min(100,Number(document.querySelector('#vhfLocalH')?.value)||2)),h2=Math.max(1,Math.min(150,Number(document.querySelector('#vhfRemoteH')?.value)||10)),mhz=Number(document.querySelector('#vhfFreq')?.value)||145.5;
