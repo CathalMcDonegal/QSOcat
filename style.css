@@ -17,3 +17,23 @@
 .bottom-nav button[data-route="radio"]{display:none!important}
 .bottom-nav{grid-template-columns:repeat(5,minmax(0,1fr))}
 @media(max-width:560px){.home-primary{gap:8px}.home-action{min-height:105px;padding:12px}.more-grid{gap:8px}.more-grid .card{padding:10px}.home-summary{margin-bottom:18px}}
+
+/* QSOcat · lectura fàcil i pantalles per tasques */
+#screen{padding-bottom:24px}.section-title{margin:8px 0 16px}
+.section-title h2{font-size:clamp(1.35rem,5vw,1.7rem);line-height:1.2;margin:0 0 4px}.section-title span{font-size:.88rem;line-height:1.45}
+.panel{padding:16px;border-radius:15px;margin:12px 0}.panel h3{font-size:1.04rem;margin:0 0 10px}
+.form{gap:13px}.form label{font-size:.88rem;font-weight:700;gap:7px}
+.form input,.form select,.form textarea{min-height:46px;font-size:1rem;padding:11px 12px;border-radius:10px}.form textarea{min-height:90px}
+.btn{min-height:44px;font-size:.9rem;padding:11px 15px;border-radius:11px}
+.row{padding:13px 10px;min-height:54px}.row b{font-size:.95rem}.row small{font-size:.79rem;line-height:1.4}
+.advanced-panel{margin:12px 0;padding:14px;border-radius:14px}.advanced-panel summary,.manual-topic summary{font-size:.94rem;line-height:1.45;padding:3px 0;cursor:pointer;font-weight:750;color:#c9d9e8}
+.advanced-panel[open]>summary{margin-bottom:13px;padding-bottom:10px;border-bottom:1px solid #29445d}
+.qso-form-panel{padding:15px}.form-section+.form-section{margin-top:22px;padding-top:18px;border-top:1px solid #25415a}
+.form-section h3{font-size:1rem;margin:0 0 12px;color:#a9c5df}
+.selected-repeater{display:flex;flex-direction:column;gap:5px;border-color:#37638a}.selected-repeater strong{font-size:1.2rem}.selected-repeater small{color:var(--muted)}
+.qso-extra{margin-top:20px}.qso-submit{margin-top:18px;display:grid;grid-template-columns:1fr 1fr}
+.log-filters,.log-tools{background:#0b1c2e}.log-note{display:block;color:var(--muted);margin-top:10px;line-height:1.5}
+.manual-sections{display:grid;gap:9px}.manual-topic{background:#0b1c2e;border:1px solid #1b3652;border-radius:13px;padding:14px}
+.manual-topic[open] summary{margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #25415a}
+.manual-topic p,.manual-topic li{font-size:.92rem;line-height:1.6;color:#c4d2df}
+@media(max-width:520px){.panel{padding:14px}.qso-submit{grid-template-columns:1fr}.section-title{margin-bottom:13px}}
