@@ -17,8 +17,8 @@ function hf(){
     ${modeCard('〰️','CW','Morse · senyals estrets · DX','cw')}
     ${modeCard('💻','FT8','Digital · senyal feble · DX','ft8')}
   </div>
-  ${shell('Bandes HF','Per començar')}
-  <div class="list">${bands.map(b=>`<div class="row"><div><b>${b[0]}</b><small style="display:block;color:var(--muted)">${b[1]} · consulta el pla de bandes abans de transmetre</small></div><span class="pill">HF</span></div>`).join('')}</div>`;
+  ${shell('Bandes HF','Consulta la banda que t’interessa')}
+  <details class="advanced-panel hf-bands"><summary>📻 Mostrar totes les bandes HF</summary><div class="list">${bands.map(b=>`<div class="row"><div><b>${b[0]}</b><small style="display:block;color:var(--muted)">${b[1]} · consulta el pla de bandes abans de transmetre</small></div><span class="pill">HF</span></div>`).join('')}</div></details>`;
 }
 
 function ssb(){
