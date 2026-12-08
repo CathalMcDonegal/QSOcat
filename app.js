@@ -22,7 +22,7 @@ function card(i,t,s,r){return `<button class="card" onclick="nav('${r}')"><div c
 function render(){
  document.querySelectorAll('.bottom-nav button').forEach(b=>b.classList.toggle('active',b.dataset.route===route));
  backBtn.style.visibility=historyStack.length?'visible':'hidden';
- const views={home,vhf,hf,log,tools,more,manual,settings,qso,calculator,repeater,mapView,qsoMap,nearby};
+ const views={home,vhf,hf,log,tools,more,manual,settings,qso,calculator,repeater,mapView,qsoMap,nearby,propagation:window.propagationView,dxCluster:window.dxClusterView};
  (views[route]||home)();
  window.scrollTo({top:0,behavior:'instant'});
 }
