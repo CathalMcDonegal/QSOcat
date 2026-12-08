@@ -22,33 +22,48 @@ function card(i,t,s,r){return `<button class="card" onclick="nav('${r}')"><div c
 function render(){
  document.querySelectorAll('.bottom-nav button').forEach(b=>b.classList.toggle('active',b.dataset.route===route));
  backBtn.style.visibility=historyStack.length?'visible':'hidden';
- const views={home,vhf,hf,log,tools,manual,settings,qso,calculator,repeater,mapView,qsoMap,nearby};
+ const views={home,vhf,hf,log,tools,more,manual,settings,qso,calculator,repeater,mapView,qsoMap,nearby};
  (views[route]||home)();
  window.scrollTo({top:0,behavior:'instant'});
 }
 
 function home(){
  const count=loadLog().length;
- screen.innerHTML=`<section class="hero"><div class="eyebrow">RADIOAFICIÓ · VHF · UHF · HF</div><h1>QSOcat</h1><p>La teva caixa d'eines per preparar, operar i registrar els teus QSO.</p><div class="meter"><i></i></div><div class="actions"><button class="btn" onclick="nav('qso')">＋ Nou QSO</button><button class="btn secondary" onclick="nav('manual')">📖 Manual</button></div></section>
-${shell('Accés ràpid','Tot a mà')}<div class="grid">
-${card('📡','VHF / UHF',`${repeaters.length} repetidors carregats`,'vhf')}
-${card('🗺️','Mapa de repetidors','Veure els repetidors de Catalunya','mapView')}
-${card('📍','A prop meu','Troba repetidors segons la teva ubicació','nearby')}
-${card('〰','HF','Bandes, modes i guia ràpida','hf')}
-${card('📒','QSO / LOG',`${count} contactes guardats`,'log')}
-${card('🌍','Mapa de contactes','Localitzadors, distància i azimut','qsoMap')}
-${card('🧮','Eines','Calculadores per a antenes i RF','tools')}
-${card('📖','Manual','Funcionament i conceptes de ràdio','manual')}
-${card('⚙️','Configuració','Indicatiu i preferències','settings')}</div>`;
+ screen.innerHTML=`<section class="hero home-hero"><div class="eyebrow">LA TEVA ESTACIÓ DE RÀDIO</div><h1>QSOcat</h1><p>Tot el que necessites per escoltar, contactar i registrar.</p><div class="home-primary">
+ <button class="home-action" onclick="nav('vhf')"><span>📡</span><b>Repetidors</b><small>${repeaters.length} fitxes · mapa i cerca</small></button>
+ <button class="home-action" onclick="nav('nearby')"><span>📍</span><b>A prop meu</b><small>Troba repetidors per ubicació</small></button>
+ <button class="home-action" onclick="nav('hf')"><span>🌍</span><b>HF</b><small>Bandes i modes</small></button>
+ <button class="home-action" onclick="nav('qso')"><span>＋</span><b>Nou QSO</b><small>Registra un contacte</small></button>
+ </div></section>
+ <div class="home-summary"><button onclick="nav('log')"><b>${count}</b><span>QSO guardats</span></button><button onclick="nav('radio')"><b>📻</b><span>Mode ràdio</span></button><button onclick="nav('propagation')"><b>☀️</b><span>Propagació</span></button></div>
+ ${shell('Explora QSOcat','Les altres funcions, agrupades per temes')}
+ <div class="home-section"><h3>🗺️ Mapes i localització</h3><button class="home-link" onclick="nav('mapView')">Mapa de repetidors <span>›</span></button><button class="home-link" onclick="nav('qsoMap')">Mapa dels meus contactes <span>›</span></button><button class="home-link" onclick="nav('nearby')">Repetidors a prop meu <span>›</span></button></div>
+ <div class="home-section"><h3>📡 Activitat i comunicacions</h3><button class="home-link" onclick="nav('dxCluster')">DX Cluster <span>›</span></button><button class="home-link" onclick="nav('radio')">Mode ràdio <span>›</span></button><button class="home-link" onclick="nav('log')">El meu LOG de QSO <span>›</span></button></div>
+ <div class="home-section"><h3>🧰 Aprendre i configurar</h3><button class="home-link" onclick="nav('tools')">Calculadores i eines RF <span>›</span></button><button class="home-link" onclick="nav('manual')">Manual de QSOcat <span>›</span></button><button class="home-link" onclick="nav('settings')">Configuració <span>›</span></button></div>`;
 }
-
+function more(){
+ screen.innerHTML=`${shell('Més funcions','Eines, informació i configuració')}
+ <div class="more-group"><h3>📡 Operació i activitat</h3><div class="more-grid">
+ ${card('📻','Mode ràdio','RX, TX i control del QSO','radio')}
+ ${card('🌐','DX Cluster','Activitat DX en temps real','dxCluster')}
+ ${card('☀️','Propagació HF','Condicions solars i bandes','propagation')}
+ ${card('📒','LOG de QSO','Contactes guardats','log')}</div></div>
+ <div class="more-group"><h3>🗺️ Mapes</h3><div class="more-grid">
+ ${card('📡','Mapa repetidors','Situació dels repetidors','mapView')}
+ ${card('🌍','Mapa de contactes','Distància i azimut','qsoMap')}
+ ${card('📍','A prop meu','Repetidors segons ubicació','nearby')}</div></div>
+ <div class="more-group"><h3>🧰 Eines i ajuda</h3><div class="more-grid">
+ ${card('🧮','Calculadores RF','Longitud d’ona i antenes','tools')}
+ ${card('📖','Manual','Guia de funcionament','manual')}
+ ${card('⚙️','Configuració','Indicatiu i preferències','settings')}</div></div>`;
+}
 function vhf(){
  const q=(document.querySelector('#repSearch')?.value||'').toLowerCase();
  const band=document.querySelector('#repBand')?.value||'ALL';
  const list=repeaters.filter(r=>(band==='ALL'||r.band===band)&&(!q||`${r.call} ${r.name} ${r.area} ${r.locator}`.toLowerCase().includes(q)));
  screen.innerHTML=`${shell('VHF / UHF',`${repeaters.length} repetidors de referència`)}
 <div class="actions"><button class="btn" onclick="nav('mapView')">🗺️ Veure mapa</button><button class="btn secondary" onclick="nav('nearby')">📍 Repetidors a prop meu</button></div>
-<div class="panel"><h3>Configurador ràpid</h3><div class="form"><label>RX (MHz)<input id="rx" inputmode="decimal" value="145.650"></label><label>TX (MHz)<input id="tx" inputmode="decimal" value="145.050"></label><label>CTCSS (Hz)<select id="tone"><option>—</option><option>67.0</option><option>71.9</option><option>77.0</option><option>79.7</option><option>82.5</option><option>88.5</option><option>94.8</option><option>107.2</option><option>110.9</option><option>114.8</option><option>118.8</option><option>123.0</option><option>1750</option></select></label></div><div class="actions" style="margin-top:10px"><button class="btn" onclick="copyConfig()">📋 Copiar configuració</button></div></div>
+<details class="advanced-panel"><summary>⚙️ Configurador ràpid manual</summary><div class="panel"><h3>Configurador ràpid</h3><div class="form"><label>RX (MHz)<input id="rx" inputmode="decimal" value="145.650"></label><label>TX (MHz)<input id="tx" inputmode="decimal" value="145.050"></label><label>CTCSS (Hz)<select id="tone"><option>—</option><option>67.0</option><option>71.9</option><option>77.0</option><option>79.7</option><option>82.5</option><option>88.5</option><option>94.8</option><option>107.2</option><option>110.9</option><option>114.8</option><option>118.8</option><option>123.0</option><option>1750</option></select></label></div><div class="actions" style="margin-top:10px"><button class="btn" onclick="copyConfig()">📋 Copiar configuració</button></div></div></details>
 ${shell('Repetidors de Catalunya','Busca per indicatiu, zona o locator')}<div class="panel"><div class="form"><label>Cerca<input id="repSearch" value="${esc(q)}" oninput="vhf()" placeholder="Ex. Tibidabo, ED3YAB, JN01"></label><label>Banda<select id="repBand" onchange="vhf()"><option value="ALL" ${band==='ALL'?'selected':''}>Tots</option><option value="VHF" ${band==='VHF'?'selected':''}>VHF</option><option value="UHF" ${band==='UHF'?'selected':''}>UHF</option></select></div><p style="color:var(--muted);font-size:.82rem">Font principal: URE / URCAT / FCR. Les dades són de referència i poden canviar.</p></div>
 <div class="list">${list.map(r=>{const realIndex=repeaters.indexOf(r);return `<button class="row" onclick="openRepeater(${realIndex})"><div><b>${esc(r.call)} · ${esc(r.name)}</b><small style="display:block;color:var(--muted)">RX ${r.rx} · TX ${r.tx} · CTCSS ${r.tone} · ${esc(r.area)}</small></div><span class="pill">${r.band}</span></button>`}).join('')||'<div class="empty">No s’han trobat repetidors.</div>'}</div>`;
 }
