@@ -51,7 +51,8 @@
   const listHtml=shown.length?shown.map(x=>{
     const ok=supported(x),checked=chosen.has(x._id),tx=numeric(x._tx),tone=numeric(x._tone),desc='RX '+esc(x._rx)+' MHz · '+(tx!==null?'TX '+esc(x._tx)+' MHz':'només RX')+' · '+esc(x._mode||'—')+(tone!==null&&tone>=60&&tone<=260?' · CTCSS '+esc(x._tone):'');
     return '<label class=\"chirp-item '+(!ok?'disabled':'')+'\"><input type=\"checkbox\" '+(checked&&ok?'checked':'')+' '+(!ok?'disabled':'')+' data-id=\"'+esc(x._id)+'\"><span class=\"meta\"><b>'+esc(x._label)+'</b><small>'+desc+'</small><small>'+esc(x._area)+' · '+esc(x._source)+'</small></span><span class=\"tag\">'+(ok?'CHIRP':'Digital')+'</span></label>';
-   }).join(''):'<div class=\"empty\">No hi ha canals per mostrar.</div>';\n  screen.innerHTML=(typeof shell==='function'?shell('Programador CHIRP','Tria freqüències, repetidors o canals i crea un CSV de memòries'):'<h2>Programador CHIRP</h2>')+
+   }).join(''):'<div class=\"empty\">No hi ha canals per mostrar.</div>';
+  screen.innerHTML=(typeof shell==='function'?shell('Programador CHIRP','Tria freqüències, repetidors o canals i crea un CSV de memòries'):'<h2>Programador CHIRP</h2>')+
    '<div class="chirp-intro"><b>📻 Prepara la ràdio des de QSOcat</b><p>Selecciona els repetidors analògics del directori o afegeix freqüències pròpies. Pots combinar-los en un sol fitxer i descarregar només els canals marcats.</p></div>'+
    '<div class="chirp-stats"><span class="chirp-stat"><b>'+sel.length+'</b> seleccionats</span><span class="chirp-stat"><b>'+valid.length+'</b> canals exportables</span><span class="chirp-stat"><b>'+all.length+'</b> registres al catàleg</span></div>'+
    '<div class="actions"><button class="btn" onclick="chirpExport()">⬇ Exportar seleccionats ('+sel.length+')</button><button class="btn secondary" onclick="chirpSelectVisible()">Seleccionar visibles</button><button class="btn secondary" onclick="chirpClear()">Netejar selecció</button></div>'+
