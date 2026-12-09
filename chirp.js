@@ -96,7 +96,7 @@
    else rxOnly++;
    const name=String(x.call||x.name||x._label||'CANAL').replace(/[^A-Z0-9_-]/gi,'').slice(0,8)||'CANAL';
    const comment=[x._label,x._area,x._source,tx===null?'TX no verificat: només recepció':''].filter(Boolean).join(' · ');
-   const row=[i+1,name,rx.toFixed(6),duplex,offset,validTone?'Tone':'',validTone?tone.toFixed(1):'88.5',validTone?tone.toFixed(1):'88.5','023','NN','023','Tone->Tone',String(x._mode||'FM').toUpperCase(),'5.00','','',comment,'','','',''];
+   const row=[i+1,name,rx.toFixed(6),duplex,offset,validTone?'Tone':'',validTone?tone.toFixed(1):'88.5',validTone?tone.toFixed(1):'88.5','023','NN','023','',String(x._mode||'FM').toUpperCase(),'5.00','','',comment,'','','',''];
    return row.map(csvCell).join(',');
   });
   const csv='\uFEFF'+headers.join(',')+'\r\n'+rows.join('\r\n')+'\r\n';
