@@ -12,7 +12,7 @@
  const custom=()=>{try{const x=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(x)?x:[]}catch{return[]}};
  let chosen=new Set(),filter='ALL',query='';
  const css=`
- .chirp-intro{padding:14px;border:1px solid #24415d;border-radius:14px;background:#10243a;margin:10px 0;color:#dce9f5}
+ .chirp-source{padding:13px;border:1px solid #3a4b60;border-radius:12px;background:#17283a;margin:10px 0;color:#d9e7f3;font-size:.8rem;line-height:1.5}.chirp-source p{margin:7px 0;color:#b5c8d9}.chirp-source a{color:#8fc5ff;text-decoration:underline}.chirp-intro{padding:14px;border:1px solid #24415d;border-radius:14px;background:#10243a;margin:10px 0;color:#dce9f5}
  .chirp-intro p{margin:6px 0;color:#9eb4c9;font-size:.82rem;line-height:1.45}
  .chirp-stats{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
  .chirp-stat{background:#10243a;border:1px solid #24415d;border-radius:10px;padding:8px 11px;font-size:.78rem;color:#a9c2d9}
@@ -43,7 +43,7 @@
  function supported(x){return analog({mode:x._mode})}
  function visible(){
   const q=query.toLowerCase();
-  return items().filter(x=>(filter==='ALL'||(filter==='CUSTOM'?x._type==='custom':filter==='REPEATERS'?x._type==='repeater':String(x.band||'').toUpperCase()===filter))&&(!q||[x._label,x._area,x._rx,x._mode,x._source].join(' ').toLowerCase().includes(q)));
+  return items().filter(x=>(filter==='ALL'||(filter==='CUSTOM'?x._type==='custom':filter==='REPEATERS'?x._type==='repeater':filter==='HUNTING'?/caçadors/i.test(x._area):filter==='ADF'?/\bADF\b/i.test(x._area):filter==='CUSTOM'?x._type==='custom':String(x.band||'').toUpperCase()===filter))&&(!q||[x._label,x._area,x._rx,x._mode,x._source].join(' ').toLowerCase().includes(q)));
  }
  function render(){
   const all=items(),shown=visible(),valid=all.filter(supported),sel=all.filter(x=>chosen.has(x._id)&&supported(x));
@@ -54,9 +54,10 @@
    }).join(''):'<div class=\"empty\">No hi ha canals per mostrar.</div>';
   screen.innerHTML=(typeof shell==='function'?shell('Programador CHIRP','Tria freqüències, repetidors o canals i crea un CSV de memòries'):'<h2>Programador CHIRP</h2>')+
    '<div class="chirp-intro"><b>📻 Prepara la ràdio des de QSOcat</b><p>Selecciona els repetidors analògics del directori o afegeix freqüències pròpies. Pots combinar-los en un sol fitxer i descarregar només els canals marcats.</p></div>'+
+   '<div class="chirp-source"><b>Catàleg territorial: caçadors i ADF</b><p><b>Caçadors:</b> la Federació Catalana de Caça confirma 150 canals assignats a societats/APC. No són canals lliures ni es publica la taula de freqüències; cada societat només pot utilitzar el canal assignat i amb autorització.</p><p><b>ADF:</b> el SFADF està actualitzant l’inventari de repetidors i terminals de 80, 150 i 400 MHz, incloent-hi ubicació i cobertura. Les freqüències operatives no consten al document públic consultat.</p><p><b>Estat de les dades:</b> bandes i xarxes identificades; freqüències exactes pendents de confirmació oficial. No s’afegeixen valors inventats ni s’exporten canals desconeguts.</p><p><a href="https://sfadf.org/noticies/el-sfadf-inicia-una-recollida-de-dades-per-millorar-la-xarxa-de-comunicacions-de-les-adf/" target="_blank" rel="noopener">Inventari de comunicacions ADF · SFADF</a><br><a href="https://www.fedecazabarcelona.com/emissores/" target="_blank" rel="noopener">Projecte d’emissores · Federació Catalana de Caça</a></p></div>'+
    '<div class="chirp-stats"><span class="chirp-stat"><b>'+sel.length+'</b> seleccionats</span><span class="chirp-stat"><b>'+valid.length+'</b> canals exportables</span><span class="chirp-stat"><b>'+all.length+'</b> registres al catàleg</span></div>'+
    '<div class="actions"><button class="btn" onclick="chirpExport()">⬇ Exportar seleccionats ('+sel.length+')</button><button class="btn secondary" onclick="chirpSelectVisible()">Seleccionar visibles</button><button class="btn secondary" onclick="chirpClear()">Netejar selecció</button></div>'+
-   '<div class="chirp-tools"><input id="chirpSearch" type="search" placeholder="Cerca indicatiu, municipi o freqüència" value="'+esc(query)+'"><select id="chirpFilter"><option value="ALL">Tots els canals</option><option value="REPEATERS">Repetidors</option><option value="CUSTOM">Els meus canals</option><option value="VHF">VHF</option><option value="UHF">UHF</option></select></div>'+
+   '<div class="chirp-tools"><input id="chirpSearch" type="search" placeholder="Cerca indicatiu, municipi o freqüència" value="'+esc(query)+'"><select id="chirpFilter"><option value="ALL">Tots els canals</option><option value="REPEATERS">Repetidors</option><option value="HUNTING">Caçadors</option><option value="ADF">ADF</option><option value="CUSTOM">Els meus canals</option><option value="VHF">VHF</option><option value="UHF">UHF</option></select></div>'+
    '<div class="chirp-list" id="chirpList">'+listHtml+'</div>'+
    '<details class="advanced-panel" open><summary>＋ Afegir una freqüència o canal manualment</summary><div class="chirp-form">'+
    '<label class="wide">Nom del canal (màxim 8 caràcters recomanat)<input id="chirpNewName" maxlength="16" placeholder="Ex. LOCAL1"></label>'+
