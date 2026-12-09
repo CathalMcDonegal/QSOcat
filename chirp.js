@@ -11,6 +11,7 @@
  const analog=r=>/^(FM|NFM|AM|USB|LSB|CW)$/i.test(String(r.mode||'').trim());
  const custom=()=>{try{const x=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(x)?x:[]}catch{return[]}};
  let chosen=new Set(),filter='ALL',query='';
+ let adfRows=[],adfLoaded=false,adfLoading=false;
  const css=`
  .chirp-source{padding:13px;border:1px solid #3a4b60;border-radius:12px;background:#17283a;margin:10px 0;color:#d9e7f3;font-size:.8rem;line-height:1.5}.chirp-source p{margin:7px 0;color:#b5c8d9}.chirp-source a{color:#8fc5ff;text-decoration:underline}.chirp-intro{padding:14px;border:1px solid #24415d;border-radius:14px;background:#10243a;margin:10px 0;color:#dce9f5}
  .chirp-intro p{margin:6px 0;color:#9eb4c9;font-size:.82rem;line-height:1.45}
@@ -35,6 +36,29 @@
  @media(max-width:420px){.chirp-tools{grid-template-columns:1fr}.chirp-form{grid-template-columns:1fr}.chirp-form .wide{grid-column:auto}}
  `;
  const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
+ function renderAdfRows(){
+  const q=($('#adfSearch')?.value||'').trim().toLocaleLowerCase('ca');
+  const box=$('#adfRows'),count=$('#adfCount');if(!box)return;
+  const rows=adfRows.filter(x=>[x.nom_adf,x.comarques,x.municipis,x.numero_adf].join(' ').toLocaleLowerCase('ca').includes(q));
+  if(count)count.textContent=adfLoaded?rows.length+' / '+adfRows.length+' ADF':'Directori no disponible';
+  box.innerHTML=rows.length?rows.map(x=>'<article class="chirp-item"><span class="meta"><b>'+esc(x.nom_adf||'ADF sense nom')+'</b><small>ADF '+esc(x.numero_adf||'—')+' · '+esc(x.comarques||'Comarca no indicada')+'</small><small>'+esc(x.municipis||'Municipis no indicats')+'</small></span></article>').join(''):'<p>No s’han trobat ADF amb aquesta cerca.</p>';
+ }
+ async function loadAdfCatalog(){
+  adfLoading=true;
+  const box=$('#adfRows');
+  try{
+   const url='https://analisi.transparenciacatalunya.cat/resource/gjvs-xwsf.json?$limit=500&$order=nom_adf';
+   const response=await fetch(url,{headers:{Accept:'application/json'}});
+   if(!response.ok)throw new Error('HTTP '+response.status);
+   const data=await response.json();
+   if(!Array.isArray(data))throw new Error('Resposta de dades no vàlida');
+   adfRows=data.map(x=>({numero_adf:x.numero_adf||'',nom_adf:x.nom_adf||'',comarques:x.comarques||'',municipis:x.municipis||''}));
+   adfLoaded=true;renderAdfRows();
+  }catch(err){
+   if(box)box.innerHTML='<p>No s’ha pogut carregar el directori en línia. Pots consultar-lo directament al portal de Dades Obertes de Catalunya mitjançant l’enllaç següent.</p>';
+   const count=$('#adfCount');if(count)count.textContent='Sense connexió';
+  }finally{adfLoading=false}
+ }
  function items(){
   const reps=(window.repeaters||[]).map((r,i)=>({...r,_id:'rep:'+r.id+':'+i,_type:'repeater',_label:r.call+' · '+r.name,_rx:r.rx,_tx:r.tx,_tone:r.tone,_mode:r.mode,_area:r.area||'',_source:r.source||'QSOcat'}));
   const extras=custom().map((r,i)=>({...r,_id:'custom:'+r.id,_type:'custom',_label:r.name,_rx:r.rx,_tx:r.tx,_tone:r.tone,_mode:r.mode,_area:r.category||'Personalitzat',_source:'Afegit per l’usuari'}));
@@ -55,6 +79,7 @@
   screen.innerHTML=(typeof shell==='function'?shell('Programador CHIRP','Tria freqüències, repetidors o canals i crea un CSV de memòries'):'<h2>Programador CHIRP</h2>')+
    '<div class="chirp-intro"><b>📻 Prepara la ràdio des de QSOcat</b><p>Selecciona els repetidors analògics del directori o afegeix freqüències pròpies. Pots combinar-los en un sol fitxer i descarregar només els canals marcats.</p></div>'+
    '<div class="chirp-source"><b>Catàleg territorial: caçadors i ADF</b><p><b>Caçadors:</b> la Representació Territorial de Barcelona de la Federació Catalana de Caça indica que el seu projecte disposa de 150 canals assignats a societats/APC. No són canals lliures ni es publica la taula de freqüències; cada societat només pot utilitzar el canal assignat i amb autorització.</p><p><b>ADF:</b> el 6/11/2026 el SFADF va anunciar una recollida d’informació sobre repetidors i terminals de 80, 150 i 400 MHz, incloent-hi ubicació i cobertura; el termini anunciat era el 30/11/2026. Les freqüències operatives no consten al document públic consultat.</p><p><b>Estat de les dades:</b> bandes i xarxes identificades; freqüències exactes pendents de confirmació oficial. No s’afegeixen valors inventats ni s’exporten canals desconeguts.</p><p><a href="https://sfadf.org/noticies/el-sfadf-inicia-una-recollida-de-dades-per-millorar-la-xarxa-de-comunicacions-de-les-adf/" target="_blank" rel="noopener">Inventari de comunicacions ADF · SFADF</a><br><a href="https://www.fedecazabarcelona.com/emissores/" target="_blank" rel="noopener">Projecte d’emissores · Federació Catalana de Caça</a></p></div>'+
+   '<section class="chirp-source" id="adfCatalog"><b>Directori territorial d’ADF de Catalunya</b><p>Directori oficial de les 311 agrupacions registrades, amb comarca i municipis. Aquestes dades identifiquen l’àmbit territorial, no les freqüències ni els canals de comunicació.</p><div class="chirp-tools"><input id="adfSearch" type="search" placeholder="Cerca ADF, comarca o municipi"><span id="adfCount" class="chirp-stat">Preparant directori…</span></div><div id="adfRows" class="chirp-list"><p>Carregant dades obertes de la Generalitat…</p></div><p><a href="https://analisi.transparenciacatalunya.cat/ca/Medi-Rural-Pesca/Agrupacions-de-Defensa-Forestal/gjvs-xwsf" target="_blank" rel="noopener">Obrir el conjunt de dades oficial (Dades Obertes Catalunya)</a> · <a href="https://sfadf.org/adfs-de-catalunya/" target="_blank" rel="noopener">Directori del SFADF</a></p></section>'+
    '<div class="chirp-stats"><span class="chirp-stat"><b>'+sel.length+'</b> seleccionats</span><span class="chirp-stat"><b>'+valid.length+'</b> canals exportables</span><span class="chirp-stat"><b>'+all.length+'</b> registres al catàleg</span></div>'+
    '<div class="actions"><button class="btn" onclick="chirpExport()">⬇ Exportar seleccionats ('+sel.length+')</button><button class="btn secondary" onclick="chirpSelectVisible()">Seleccionar visibles</button><button class="btn secondary" onclick="chirpClear()">Netejar selecció</button></div>'+
    '<div class="chirp-tools"><input id="chirpSearch" type="search" placeholder="Cerca indicatiu, municipi o freqüència" value="'+esc(query)+'"><select id="chirpFilter"><option value="ALL">Tots els canals</option><option value="REPEATERS">Repetidors</option><option value="HUNTING">Caçadors</option><option value="ADF">ADF</option><option value="CUSTOM">Els meus canals</option><option value="VHF">VHF</option><option value="UHF">UHF</option></select></div>'+
@@ -70,6 +95,9 @@
    '<p class="note">Els canals manuals queden desats només en aquest dispositiu. Si no introdueixes TX, el fitxer bloqueja la transmissió per aquell canal.</p></details>'+
    '<div class="chirp-warn"><b>Important:</b> les freqüències de serveis de caça, ADF, emergències o altres xarxes no són automàticament freqüències de radioaficionat. No transmetis sense autorització. Els modes digitals (DMR, D-STAR, C4FM) es mostren però no s’exporten com si fossin FM analògic.</div>'+
    '<div class="chirp-ok"><b>Com fer-ho:</b> obre CHIRP a l’ordinador → File / Fitxer → Open / Obre i selecciona el CSV. Després obre o descarrega la memòria del model concret de ràdio, copia els canals del CSV i enganxa’ls a la memòria de la ràdio. El CSV no es carrega directament al walkie.</div>';
+  const adfSearch=$('#adfSearch');
+  if(adfSearch&&!adfSearch.dataset.bound){adfSearch.dataset.bound='1';adfSearch.addEventListener('input',renderAdfRows)}
+  if(!adfLoaded&&!adfLoading)loadAdfCatalog();
   const f=$('#chirpFilter');if(f)f.value=filter;
   $('#chirpSearch')?.addEventListener('input',e=>{query=e.target.value;const pos=e.target.selectionStart;render();const n=$('#chirpSearch');n?.focus();n?.setSelectionRange(pos,pos)});
   $('#chirpFilter')?.addEventListener('change',e=>{filter=e.target.value;render()});
