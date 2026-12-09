@@ -24,8 +24,8 @@ const ICON={
 function icon(n){return `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICON[n]||''}</svg>`}
 
 /* Rutes: cada mòdul exposa una funció global; aquí només hi ha un mapa nom → funció */
-const ROUTES={home:'home',vhf:'vhf',hf:'hf',ssb:'ssb',cw:'cw',ft8:'ft8',log:'log',more:'more',tools:'tools',calculator:'calculator',manual:'manual',settings:'settings',qso:'qso',repeater:'repeater',mapView:'mapView',qsoMap:'qsoMap',nearby:'nearby',radio:'radioView',propagation:'propagationView',dxCluster:'dxClusterView',vhfPropagation:'vhfPropagationView',radioHub:'radioHubView',aprs:'aprsView',satellites:'satellitesView',digital:'digitalView'};
-const TAB={repeater:'vhf',mapView:'vhf',nearby:'vhf',ssb:'hf',cw:'hf',ft8:'hf',propagation:'hf',dxCluster:'hf',vhfPropagation:'vhf',qso:'log',qsoMap:'log',radio:'log',tools:'more',calculator:'more',manual:'more',settings:'more',radioHub:'more',aprs:'more',satellites:'more',digital:'more'};
+const ROUTES={home:'home',vhf:'vhf',hf:'hf',ssb:'ssb',cw:'cw',ft8:'ft8',log:'log',more:'more',tools:'tools',calculator:'calculator',manual:'manual',settings:'settings',qso:'qso',repeater:'repeater',mapView:'mapView',qsoMap:'qsoMap',nearby:'nearby',radio:'radioView',propagation:'propagationView',dxCluster:'dxClusterView',vhfPropagation:'vhfPropagationView',radioHub:'radioHubView',aprs:'aprsView',satellites:'satellitesView',digital:'digitalView',chirp:'chirpView'};
+const TAB={repeater:'vhf',mapView:'vhf',nearby:'vhf',ssb:'hf',cw:'hf',ft8:'hf',propagation:'hf',dxCluster:'hf',vhfPropagation:'vhf',qso:'log',qsoMap:'log',radio:'log',tools:'more',calculator:'more',manual:'more',settings:'more',radioHub:'more',aprs:'more',satellites:'more',digital:'more',chirp:'more'};
 function render(){
  window.dispatchEvent(new Event('qsocat:route'));
  const tab=TAB[route]||route;
@@ -46,7 +46,7 @@ function more(){
  screen.innerHTML=shell('Més','Eines, ajuda i configuració')
  +g('Centre radioaficionat',[['Panell de radioafició','Accés a les vuit àrees de QSOcat','radioHub'],['Propagació VHF/UHF','Perfil topogràfic i zona de Fresnel','vhfPropagation'],['APRS','Consulta d’estacions i mapa','aprs'],['Satèl·lits','ISS i predicció de passades','satellites'],['Modes digitals','DMR, D-STAR, C4FM i M17','digital']])
  +g('Operar',[['Mode ràdio','RX, TX i cronòmetre del QSO','radio'],['Mapa dels meus contactes','Distància i azimut','qsoMap'],['Mapa de repetidors','Tots els repetidors al mapa','mapView']])
- +g('Eines',[['Calculadores RF','Longitud d’ona i antenes','tools']])
+ +g('Eines',[['Programador CHIRP','Selecciona canals i exporta memòries CSV','chirp'],['Calculadores RF','Longitud d’ona i antenes','tools']])
  +g('Ajuda',[['Manual','Guia pas a pas','manual'],['Configuració','El teu indicatiu','settings']]);
 }
 
@@ -119,7 +119,7 @@ function vhf(){
  screen.innerHTML=`${shell('Repetidors',repeaters.length+' repetidors a Catalunya')}
  <div class="toolbar"><input id="repSearch" type="search" placeholder="Cerca per indicatiu, zona o locator" oninput="vhfList()" autocomplete="off" aria-label="Cerca">
  <div class="seg" role="group" aria-label="Filtre">${[['ALL','Tots'],['FAV','Favorits'],['VHF','VHF'],['UHF','UHF']].map(([b,t])=>`<button data-b="${b}" class="${repBand===b?'on':''}" onclick="setRepBand('${b}')">${t}</button>`).join('')}</div></div>
- <div class="actions"><button class="btn secondary" onclick="nav('mapView')">Veure al mapa</button><button class="btn secondary" onclick="nav('nearby')">A prop meu</button></div>
+ <div class="actions"><button class="btn secondary" onclick="nav('mapView')">Veure al mapa</button><button class="btn secondary" onclick="nav('nearby')">A prop meu</button><button class="btn" onclick="nav('chirp')">📥 Preparar fitxer CHIRP</button></div>
  <div class="list" id="repList"></div>
  <details class="advanced-panel"><summary>Exportar per programar la ràdio (CHIRP)</summary><div class="form"><label>Quins repetidors<select id="expScope"><option value="FAV" ${favs().length?'selected':''}>Els meus favorits</option><option value="NEAR">Els 20 més propers</option><option value="ALL" ${favs().length?'':'selected'}>Tots</option><option value="VHF">Només VHF</option><option value="UHF">Només UHF</option></select></label></div><div class="actions"><button class="btn" onclick="exportCHIRP()">Descarregar CSV</button></div><p class="note">A CHIRP: Fitxer › Importar i tria el fitxer. Només s’hi inclouen repetidors FM analògics. Si no en tenim el TX, es deixen només en recepció (Duplex «off») perquè no puguis transmetre per error a una freqüència equivocada.</p></details>
  <details class="advanced-panel"><summary>Configurador ràpid per a la ràdio</summary><div class="form"><label>RX (MHz)<input id="rx" inputmode="decimal" value="145.650"></label><label>TX (MHz)<input id="tx" inputmode="decimal" value="145.050"></label><label>CTCSS (Hz)<select id="tone">${tones.map(t=>`<option>${t}</option>`).join('')}</select></label></div><div class="actions"><button class="btn secondary" onclick="copyConfig()">Copiar configuració</button></div></details>
